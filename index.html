@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101321">
+  <meta name="description" content="Révise les bases de la programmation avec CODE QUEST, un quiz interactif de 20 questions.">
+  <title>CODE QUEST — Quiz de programmation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="quizz.css">
+  <script src="questions.js" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="quizz.js" defer></script>
+</head>
+<body>
+  <div class="background-glow background-glow--one" aria-hidden="true"></div>
+  <div class="background-glow background-glow--two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#home-screen" aria-label="CODE QUEST, accueil">
+      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span>CODE <strong>QUEST</strong></span>
+    </a>
+    <span class="header-note">TON ESPACE DE RÉVISION</span>
+  </header>
+
+  <main>
+    <section class="screen home-screen" id="home-screen" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> APPRENDS. TESTE. PROGRESSE.</p>
+        <h1 id="home-title">Prêt à relever<br>le <span>défi&nbsp;?</span></h1>
+        <p class="hero-description">Teste tes connaissances en programmation et découvre les notions que tu maîtrises déjà.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="start-button" type="button">
+            Commencer le quiz <span aria-hidden="true">→</span>
+          </button>
+          <p class="record-line" id="record-display" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <aside class="overview-card" aria-label="Aperçu du quiz">
+        <div class="overview-top">
+          <div>
+            <p class="eyebrow">TON PARCOURS</p>
+            <h2>Les bases, en pratique.</h2>
+          </div>
+          <span class="overview-icon" aria-hidden="true">✦</span>
+        </div>
+        <div class="overview-stats">
+          <div><strong>20</strong><span>questions</span></div>
+          <div><strong>~ 8</strong><span>minutes</span></div>
+          <div><strong>4</strong><span>matières</span></div>
+        </div>
+        <div class="category-list" id="home-categories" aria-label="Catégories du quiz"></div>
+        <p class="overview-footnote"><span aria-hidden="true">◷</span> À ton rythme, sans limite de temps</p>
+        <section class="account-section" aria-labelledby="account-title">
+          <div class="account-heading">
+            <div>
+              <p class="eyebrow">JEU EN LIGNE</p>
+              <h2 id="account-title">Pseudo & classement</h2>
+            </div>
+            <span class="account-icon" aria-hidden="true">↗</span>
+          </div>
+          <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+          <div id="auth-controls">
+            <form id="auth-form">
+              <label class="auth-field">
+                <span>Ton pseudo</span>
+                <input id="nickname-input" name="nickname" type="text" minlength="2" maxlength="24" autocomplete="nickname" required placeholder="2 à 24 caractères">
+              </label>
+              <button class="button button-primary auth-submit" id="auth-submit" type="submit">Jouer avec ce pseudo <span aria-hidden="true">→</span></button>
+            </form>
+            <button class="button button-secondary auth-logout" id="logout-button" type="button" hidden>Changer de pseudo</button>
+          </div>
+          <section class="duel-section" aria-labelledby="duel-title">
+            <h3 id="duel-title">Défi à deux</h3>
+            <p class="duel-message" id="duel-message" role="status" aria-live="polite">Choisis un pseudo pour créer ou rejoindre une salle.</p>
+            <div class="duel-controls" id="duel-controls" hidden>
+              <button class="button button-primary duel-create" id="duel-create-button" type="button">Créer une salle</button>
+              <form class="duel-join-form" id="duel-join-form">
+                <label class="auth-field">
+                  <span>Code de la salle</span>
+                  <input id="duel-code-input" name="room-code" type="text" inputmode="text" minlength="6" maxlength="6" autocomplete="off" placeholder="ABC123" required>
+                </label>
+                <button class="button button-secondary" id="duel-join-button" type="submit">Rejoindre</button>
+              </form>
+            </div>
+            <div class="duel-room" id="duel-room" hidden>
+              <strong>Code : <span id="duel-room-code"></span></strong>
+              <button class="button button-secondary" id="duel-cancel-button" type="button">Quitter la salle</button>
+            </div>
+          </section>
+          <div class="leaderboard" aria-labelledby="leaderboard-title">
+            <h3 id="leaderboard-title">Meilleurs scores</h3>
+            <p class="leaderboard-message" id="leaderboard-message">Choisis un pseudo pour consulter le classement.</p>
+            <ol class="leaderboard-list" id="leaderboard-list" hidden></ol>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="screen quiz-screen" id="quiz-screen" aria-labelledby="question-title" hidden>
+      <div class="quiz-topline">
+        <button class="text-button" id="exit-button" type="button"><span aria-hidden="true">←</span> Accueil</button>
+        <div class="timer" aria-label="Temps écoulé"><span aria-hidden="true">◷</span> <span id="timer-display">00:00</span></div>
+      </div>
+      <div class="progress-area">
+        <div class="progress-label">
+          <span id="question-count">Question 1 sur 20</span>
+          <span id="progress-percent">0&nbsp;%</span>
+        </div>
+        <div class="progress-track" id="quiz-progress" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <span class="progress-fill" id="progress-fill"></span>
+        </div>
+      </div>
+      <article class="question-card" id="question-card">
+        <div class="question-meta">
+          <span class="category-badge" id="question-category"></span>
+          <span class="difficulty-badge" id="question-difficulty"></span>
+        </div>
+        <h1 id="question-title" tabindex="-1"></h1>
+        <pre class="code-block" id="question-code" hidden><code></code></pre>
+        <div class="answers" id="answers" role="group" aria-label="Choisir une réponse"></div>
+        <div class="feedback" id="feedback" aria-live="polite" hidden>
+          <strong id="feedback-title"></strong>
+          <p id="feedback-explanation"></p>
+        </div>
+        <div class="question-actions">
+          <button class="button button-primary" id="validate-button" type="button" disabled>Valider ma réponse <span aria-hidden="true">→</span></button>
+          <button class="button button-primary" id="next-button" type="button" hidden>Question suivante <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+    </section>
+
+    <section class="screen results-screen" id="results-screen" aria-labelledby="results-title" hidden>
+      <div class="results-heading">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PARCOURS TERMINÉ</p>
+        <h1 id="results-title">Bien joué&nbsp;!</h1>
+        <p id="results-message"></p>
+      </div>
+      <div class="results-grid">
+        <section class="score-card" aria-label="Score final">
+          <p class="eyebrow">TON SCORE</p>
+          <div class="score-number"><span id="final-score">0</span><span class="score-total">/ 20</span></div>
+          <p class="score-percent" id="final-percent">0 % de réussite</p>
+          <div class="score-divider"></div>
+          <div class="score-details">
+            <span><i class="result-dot result-dot--correct"></i><strong id="correct-count">0</strong> bonnes réponses</span>
+            <span><i class="result-dot result-dot--wrong"></i><strong id="wrong-count">0</strong> à revoir</span>
+          </div>
+          <p class="elapsed-result">Temps passé <strong id="elapsed-result">00:00</strong></p>
+          <p class="online-result-status" id="online-result-status" role="status" aria-live="polite"></p>
+          <ol class="duel-final-ranking" id="duel-final-ranking" aria-label="Classement du duel" hidden></ol>
+        </section>
+        <section class="category-results-card" aria-labelledby="category-results-title">
+          <h2 id="category-results-title">Tes résultats par matière</h2>
+          <div id="category-results"></div>
+        </section>
+      </div>
+      <section class="review-section" aria-labelledby="review-title">
+        <h2 id="review-title">Corrigé détaillé</h2>
+        <div class="review-list" id="review-list"></div>
+      </section>
+      <div class="results-actions">
+        <button class="button button-primary" id="restart-button" type="button">Recommencer <span aria-hidden="true">↻</span></button>
+        <button class="button button-secondary" id="home-button" type="button">Retour à l’accueil</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>CODE QUEST</span><span>Construis tes bases, une question à la fois.</span>
+  </footer>
+</body>
+</html>
